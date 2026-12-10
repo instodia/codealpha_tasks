@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ product.name }} — Aura Living{% endblock %}
+{% block meta_description %}{{ product.short_description }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem;">
+  <!-- Breadcrumbs -->
+  <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <a href="{% url 'core:home' %}">Home</a>
+    <span>/</span>
+    <a href="{% url 'products:product_list' %}">Catalog</a>
+    <span>/</span>
+    <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+    <span>/</span>
+    <span style="color: var(--text-main); font-weight: 600;">{{ product.name }}</span>
+  </nav>
+
+  <!-- Product Detail Two-Column Layout -->
+  <div class="product-detail-grid">
+    <!-- Left: Gallery -->
+    <div class="gallery-container">
+      {% if gallery_images %}
+        <div class="gallery-thumbs">
+          <div class="gallery-thumb-item active" data-image-src="{{ product.get_image }}">
+            <img src="{{ product.get_image }}" alt="{{ product.name }}">
+          </div>
+          {% for img in gallery_images %}
+            <div class="gallery-thumb-item" data-image-src="{{ img.get_image }}">
+              <img src="{{ img.get_image }}" alt="{{ img.alt_text|default:product.name }}">
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="main-image-display">
+        <img id="main-product-image" src="{{ product.get_image }}" alt="{{ product.name }}">
+      </div>
+    </div>
+
+    <!-- Right: Purchase Controls & Narrative -->
+    <div class="product-detail-content">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; color: var(--accent-bronze);">
+          {{ product.category.name }}
+        </span>
+        <span style="font-size: 0.8rem; color: var(--text-subtle);">SKU: {{ product.sku }}</span>
+      </div>
+
+      <h1 class="detail-title">{{ product.name }}</h1>
+
+      <!-- Ratings -->
+      <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; margin-bottom: 1rem;">
+        <span class="star-icon" style="color: #F59E0B; font-size: 1.1rem;">★</span>
+        <span style="font-weight: 700;">{{ product.rating }}</span>
+        <span style="color: var(--text-muted);">({{ product.review_count }} verified reviews)</span>
+        <span style="margin: 0 0.5rem; color: var(--border-medium);">•</span>
+        {% if product.in_stock %}
+          <span style="color: var(--color-success); font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
+            ● In Stock ({{ product.stock }} units)
+          </span>
+        {% else %}
+          <span style="color: var(--color-danger); font-weight: 600;">● Sold Out</span>
+        {% endif %}
+      </div>
+
+      <!-- Price Box -->
+      <div class="detail-price-box">
+        <span class="detail-price">₹{{ product.effective_price|intcomma }}</span>
+        {% if product.discount_price and product.discount_price < product.price %}
+          <span class="original-price" style="font-size: 1.2rem;">₹{{ product.price|intcomma }}</span>
+          <span class="discount-pill">Save {{ product.discount_percent }}%</span>
+        {% endif %}
+      </div>
+
+      <p style="font-size: 1rem; line-height: 1.65; color: var(--text-muted); margin-bottom: 1.75rem;">
+        {{ product.description }}
+      </p>
+
+      <!-- Purchase Form -->
+      <form action="{% url 'cart:add_to_cart' %}" method="POST" class="ajax-add-to-cart-form">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="variant_id" id="selected-variant-id" value="{% if color_variants %}{{ color_variants.0.id }}{% elif size_variants %}{{ size_variants.0.id }}{% elif material_variants %}{{ material_variants.0.id }}{% endif %}">
+
+        <!-- Color Variants -->
+        {% if color_variants %}
+          <div class="variant-picker-group">
+            <div class="variant-label">
+              <span>Select Color / Finish:</span>
+            </div>
+            <div class="variant-options-flex">
+              {% for v in color_variants %}
+                <button type="button" class="variant-pill {% if forloop.first %}active{% endif %}" data-variant-id="{{ v.id }}">
+                  {{ v.name }}
+                  {% if v.price_adjustment > 0 %}(+₹{{ v.price_adjustment }}){% endif %}
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Size Variants -->
+        {% if size_variants %}
+          <div class="variant-picker-group">
+            <div class="variant-label">
+              <span>Select Size / Dimensions:</span>
+            </div>
+            <div class="variant-options-flex">
+              {% for v in size_variants %}
+                <button type="button" class="variant-pill {% if forloop.first %}active{% endif %}" data-variant-id="{{ v.id }}">
+                  {{ v.name }}
+                  {% if v.price_adjustment > 0 %}(+₹{{ v.price_adjustment }}){% endif %}
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Material Variants -->
+        {% if material_variants %}
+          <div class="variant-picker-group">
+            <div class="variant-label">
+              <span>Select Material / Wood Spec:</span>
+            </div>
+            <div class="variant-options-flex">
+              {% for v in material_variants %}
+                <button type="button" class="variant-pill {% if forloop.first %}active{% endif %}" data-variant-id="{{ v.id }}">
+                  {{ v.name }}
+                  {% if v.price_adjustment > 0 %}(+₹{{ v.price_adjustment }}){% endif %}
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Quantity Selector & Actions -->
+        {% if product.in_stock %}
+          <div class="detail-actions-row">
+            <div class="detail-qty-select">
+              <button type="button" class="detail-qty-btn" onclick="const input = document.getElementById('detail-qty-input'); if(input.value > 1) input.value--;">-</button>
+              <input type="number" name="quantity" id="detail-qty-input" value="1" min="1" max="{{ product.stock }}" class="detail-qty-input" readonly>
+              <button type="button" class="detail-qty-btn" onclick="const input = document.getElementById('detail-qty-input'); if(input.value < {{ product.stock }}) input.value++;">+</button>
+            </div>
+
+            <button type="submit" class="btn btn-accent btn-lg" style="flex: 1;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              Add to Bag
+            </button>
+          </div>
+        {% else %}
+          <div style="margin: 2rem 0;">
+            <button type="button" class="btn btn-secondary btn-block" disabled>Sold Out — Replenishing Soon</button>
+          </div>
+        {% endif %}
+      </form>
+
+      <!-- Trust Badges -->
+      <div style="background-color: var(--bg-muted); border-radius: var(--radius-sm); padding: 1rem; font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1rem;">
+        <div>✓ <strong>Complimentary Tracked Delivery</strong> across India on orders over ₹999</div>
+        <div>✓ <strong>30-Day In-Home Guarantee:</strong> Full refund or hassle-free replacement</div>
+        <div>✓ <strong>Master Certification:</strong> Solid brass, seasoned oak, and precision acoustic calibration</div>
+      </div>
+
+      <!-- Technical Specifications Table -->
+      {% if product.specifications %}
+        <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-light);">
+          <h3 class="font-serif" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">Artifact Specifications</h3>
+          <table class="specs-table">
+            <tbody>
+              {% for key, val in product.specifications.items %}
+                <tr>
+                  <th>{{ key }}</th>
+                  <td>{{ val }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Customer Reviews Section -->
+  <section style="padding: 3rem 0; border-top: 1px solid var(--border-light); margin-top: 2rem;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; gap: 1rem;">
+      <div>
+        <span class="section-pretitle">Verified Feedback</span>
+        <h2 class="font-serif" style="font-size: 1.85rem; font-weight: 600;">Customer Reviews</h2>
+      </div>
+
+      {% if user.is_authenticated %}
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('review-form-container').scrollIntoView({behavior: 'smooth'})">
+          Write a Review
+        </button>
+      {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-secondary btn-sm">
+          Log in to Review
+        </a>
+      {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem;">
+      {% for rev in reviews %}
+        <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+            <div>
+              <span style="font-weight: 700; font-size: 0.95rem;">{{ rev.author_name }}</span>
+              {% if rev.is_verified_purchase %}
+                <span style="font-size: 0.72rem; color: var(--color-success); background: var(--color-success-bg); padding: 0.15rem 0.4rem; border-radius: 4px; margin-left: 0.5rem; font-weight: 600;">✓ Verified Collector</span>
+              {% endif %}
+            </div>
+            <div style="color: #F59E0B; font-size: 0.9rem;">
+              {% for i in "12345"|make_list %}
+                {% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% if rev.title %}
+            <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem;">{{ rev.title }}</h4>
+          {% endif %}
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.55;">
+            {{ rev.comment }}
+          </p>
+          <span style="font-size: 0.75rem; color: var(--text-subtle); display: block; margin-top: 0.75rem;">
+            Posted on {{ rev.created_at|date:"F d, Y" }}
+          </span>
+        </div>
+      {% empty %}
+        <p style="color: var(--text-muted); font-size: 0.9rem;">No reviews yet. Be the first to review this artifact.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Review Form for Authenticated Users -->
+    {% if user.is_authenticated %}
+      <div id="review-form-container" style="margin-top: 2.5rem; background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.75rem;">
+        <h3 class="font-serif" style="font-size: 1.35rem; font-weight: 600; margin-bottom: 1.25rem;">Share Your Experience</h3>
+        <form action="{% url 'products:submit_review' slug=product.slug %}" method="POST">
+          {% csrf_token %}
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label">Rating</label>
+              <select name="rating" class="form-select">
+                <option value="5">★★★★★ (5 - Exceptional)</option>
+                <option value="4">★★★★☆ (4 - Very Good)</option>
+                <option value="3">★★★☆☆ (3 - Average)</option>
+                <option value="2">★★☆☆☆ (2 - Below Expectations)</option>
+                <option value="1">★☆☆☆☆ (1 - Poor)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Headline</label>
+              <input type="text" name="title" class="form-input" placeholder="e.g. Masterful finish and balance" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Detailed Review</label>
+            <textarea name="comment" rows="4" class="form-textarea" placeholder="Detail your experience with the craftsmanship, packaging, and everyday functionality..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Related Products -->
+  {% if related_products %}
+    <section class="section-padding" style="border-top: 1px solid var(--border-light);">
+      <div class="section-header">
+        <span class="section-pretitle">Harmonious Pairings</span>
+        <h2 class="section-title">Complementary Pieces</h2>
+      </div>
+      <div class="product-grid">
+        {% for rel in related_products %}
+          {% include 'includes/product_card.html' with product=rel %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

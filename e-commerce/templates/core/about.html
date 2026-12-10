@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Brand Philosophy — Aura Living{% endblock %}
+
+{% block content %}
+<div style="background-color: #17181C; color: #FFFFFF; padding: 4.5rem 0;">
+  <div class="container" style="max-width: 860px; text-align: center;">
+    <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.25em; color: #D6B26A; font-weight: 700;">Our Manifesto</span>
+    <h1 class="font-serif" style="font-size: 2.75rem; font-weight: 600; line-height: 1.25; margin: 0.75rem 0 1.25rem;">
+      Objects of Permanence in an Era of Transience.
+    </h1>
+    <p style="font-size: 1.1rem; line-height: 1.7; color: #ACB1BF;">
+      Aura Living was founded in 2024 as an antidote to disposable mass production. We design tactile daily artifacts that honor the weight of solid brass, the breath of unfinished oak, and the resonance of planar magnetic transducers.
+    </p>
+  </div>
+</div>
+
+<div class="container" style="padding: 4.5rem 1rem 6rem; max-width: 900px;">
+  <div style="display: grid; grid-template-columns: 1fr; gap: 3.5rem;">
+    <div>
+      <h2 class="font-serif" style="font-size: 1.85rem; font-weight: 600; margin-bottom: 1rem;">1. Honest Materiality</h2>
+      <p style="font-size: 1rem; line-height: 1.75; color: var(--text-muted); margin-bottom: 1rem;">
+        We believe that materials should never masquerade as something they are not. Our timber is sustainably harvested and finished with non-toxic vegetal oils that preserve the raw tactile grain. Our metals are solid milled brass and anodized aerospace aluminum—never electroplated plastics.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.75; color: var(--text-muted);">
+        Every piece arrives unlacquered so it can breathe and develop an intimate patina that reflects your personal touch over decades of ownership.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="font-serif" style="font-size: 1.85rem; font-weight: 600; margin-bottom: 1rem;">2. Acoustic Precision</h2>
+      <p style="font-size: 1rem; line-height: 1.75; color: var(--text-muted);">
+        In our audio laboratories, we merge audiophile engineering with sculptural restraint. By utilizing oversized planar magnetic drivers, ultra-thin polymer films, and inert acrylic turntable platters, we achieve true acoustic transparency without electronic artificiality.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="font-serif" style="font-size: 1.85rem; font-weight: 600; margin-bottom: 1rem;">3. Generational Workshops</h2>
+      <p style="font-size: 1rem; line-height: 1.75; color: var(--text-muted);">
+        Our ceramics are wheel-thrown in Hasami, Nagasaki, continuing four centuries of Japanese porcelain heritage. Our heavy loopback organic fleece is spun in Porto, Portugal. We collaborate directly with independent ateliers, ensuring equitable living wages and uncompromised artisanal standards.
+      </p>
+    </div>
+
+    <div style="background-color: var(--bg-muted); border-radius: var(--radius-md); padding: 2.5rem; text-align: center;">
+      <h3 class="font-serif" style="font-size: 1.6rem; font-weight: 600; margin-bottom: 0.75rem;">Experience Aura in Your Studio</h3>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 480px; margin-left: auto; margin-right: auto;">
+        Every order is covered by our 30-day in-home trial and lifetime craftsmanship guarantee.
+      </p>
+      <a href="{% url 'products:product_list' %}" class="btn btn-primary">Browse The Collection</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

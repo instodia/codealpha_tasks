@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}
+  {% if selected_category %}{{ selected_category.name }} — Aura Living{% elif query %}Search Results for "{{ query }}" — Aura Living{% else %}All Curated Objects — Aura Living{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
+  <!-- Header & Breadcrumbs -->
+  <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <a href="{% url 'core:home' %}">Home</a>
+    <span>/</span>
+    <span>Products</span>
+    {% if selected_category %}
+      <span>/</span>
+      <span style="color: var(--text-main); font-weight: 600;">{{ selected_category.name }}</span>
+    {% endif %}
+  </nav>
+
+  <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem;">
+    <h1 class="font-serif" style="font-size: 2.25rem; font-weight: 600;">
+      {% if selected_category %}
+        {{ selected_category.name }}
+      {% elif query %}
+        Search: "{{ query }}"
+      {% else %}
+        All Curated Objects
+      {% endif %}
+    </h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 650px;">
+      {% if selected_category %}
+        {{ selected_category.description }}
+      {% else %}
+        Explore our entire portfolio of acoustic architecture, ergonomic timber accessories, and Japanese ceramics.
+      {% endif %}
+    </p>
+  </div>
+
+  <!-- Filter & Sort Bar -->
+  <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 2rem;">
+    <form method="GET" action="{% url 'products:product_list' %}" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
+      {% if query %}
+        <input type="hidden" name="q" value="{{ query }}">
+      {% endif %}
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+        <!-- Category Filter -->
+        <select name="category" class="form-select" style="width: auto; padding: 0.5rem 1rem; font-size: 0.85rem;" onchange="this.form.submit()">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if selected_category_slug == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+
+        <!-- Price Range -->
+        <div style="display: flex; align-items: center; gap: 0.35rem;">
+          <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min ₹" class="form-input" style="width: 85px; padding: 0.45rem 0.65rem; font-size: 0.85rem;">
+          <span style="color: var(--text-muted);">-</span>
+          <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max ₹" class="form-input" style="width: 85px; padding: 0.45rem 0.65rem; font-size: 0.85rem;">
+        </div>
+
+        <!-- In-stock only -->
+        <label class="checkbox-label" style="font-size: 0.82rem;">
+          <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %} onchange="this.form.submit()" class="form-checkbox">
+          In Stock Only
+        </label>
+
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        {% if selected_category_slug or query or min_price or max_price or in_stock_only %}
+          <a href="{% url 'products:product_list' %}" class="btn btn-sm" style="color: var(--color-danger); text-decoration: underline;">Reset</a>
+        {% endif %}
+      </div>
+
+      <!-- Sorting -->
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span style="font-size: 0.82rem; color: var(--text-muted); white-space: nowrap;">Sort by:</span>
+        <select name="sort" class="form-select" style="width: auto; padding: 0.5rem 1rem; font-size: 0.85rem;" onchange="this.form.submit()">
+          <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest Releases</option>
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <!-- Count status -->
+  <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+    Showing <strong>{{ products.paginator.count }}</strong> product{{ products.paginator.count|pluralize }}
+  </div>
+
+  <!-- Products Grid -->
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        {% include 'includes/product_card.html' with product=product %}
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if products.has_other_pages %}
+      <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3.5rem;">
+        {% if products.has_previous %}
+          <a href="?page={{ products.previous_page_number }}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" class="btn btn-secondary btn-sm">
+            ← Previous
+          </a>
+        {% endif %}
+
+        {% for num in products.paginator.page_range %}
+          {% if products.number == num %}
+            <span class="btn btn-primary btn-sm" style="pointer-events: none;">{{ num }}</span>
+          {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+            <a href="?page={{ num }}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" class="btn btn-secondary btn-sm">
+              {{ num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+
+        {% if products.has_next %}
+          <a href="?page={{ products.next_page_number }}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" class="btn btn-secondary btn-sm">
+            Next →
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  {% else %}
+    <!-- Empty State -->
+    <div style="text-align: center; padding: 4rem 1rem; background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+      <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">🔍</div>
+      <h3 class="font-serif" style="font-size: 1.5rem; margin-bottom: 0.5rem;">No Artifacts Found</h3>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 480px; margin-left: auto; margin-right: auto;">
+        We could not find any products matching your specific criteria. Try adjusting your search query, price ranges, or category selection.
+      </p>
+      <a href="{% url 'products:product_list' %}" class="btn btn-primary">Reset Filters</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

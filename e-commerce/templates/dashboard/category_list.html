@@ -1,0 +1,68 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block page_heading %}Category Management{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card">
+  <div class="admin-card-header">
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <h2 class="admin-card-title">Categories ({{ categories.count }})</h2>
+      <a href="{% url 'dashboard:category_create' %}" class="btn btn-primary btn-sm">+ New Category</a>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Slug</th>
+          <th>Products</th>
+          <th>Order</th>
+          <th>Homepage Feature</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <img src="{{ cat.get_image }}" alt="{{ cat.name }}" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover;">
+                <div style="font-weight: 600;">{{ cat.name }}</div>
+              </div>
+            </td>
+            <td style="font-family: monospace; font-size: 0.82rem; color: var(--admin-text-muted);">{{ cat.slug }}</td>
+            <td style="font-weight: 700;">{{ cat.product_count }}</td>
+            <td>{{ cat.display_order }}</td>
+            <td>
+              {% if cat.is_featured %}
+                <span class="status-pill pill-confirmed">Featured</span>
+              {% else %}
+                <span style="color: var(--admin-text-muted); font-size: 0.8rem;">Standard</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="action-btn-group">
+                <a href="{% url 'products:product_list' %}?category={{ cat.slug }}" target="_blank" class="action-btn">
+                  View
+                </a>
+                <a href="{% url 'dashboard:category_edit' category_id=cat.id %}" class="action-btn">
+                  Edit
+                </a>
+                <a href="{% url 'dashboard:category_delete' category_id=cat.id %}" class="action-btn action-btn-danger">
+                  Delete
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--admin-text-muted); padding: 2rem;">No categories defined.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

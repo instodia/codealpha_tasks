@@ -1,0 +1,171 @@
+{% extends 'dashboard/base_admin.html' %}
+{% load humanize %}
+
+{% block page_heading %}Executive Overview & Metrics{% endblock %}
+
+{% block admin_content %}
+<!-- KPI STATS CARDS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-title">Total Revenue</span>
+    <span class="stat-value">₹{{ total_revenue }}</span>
+    <span class="stat-desc">Authoritative captured order volume</span>
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-title">Total Orders</span>
+    <span class="stat-value">{{ total_orders }}</span>
+    <span class="stat-desc">{{ pending_orders_count }} requiring packaging/dispatch</span>
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-title">Average Order Value</span>
+    <span class="stat-value">₹{{ avg_order_value|floatformat:2 }}</span>
+    <span class="stat-desc">Per completed purchase</span>
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-title">Low Stock Alert</span>
+    <span class="stat-value" style="color: {% if low_stock_count > 0 %}#DC2626{% else %}inherit{% endif %};">{{ low_stock_count }}</span>
+    <span class="stat-desc {% if low_stock_count > 0 %}alert{% endif %}">
+      {% if low_stock_count > 0 %}Artifacts with ≤ 5 units left{% else %}All inventory well stocked{% endif %}
+    </span>
+  </div>
+</div>
+
+<!-- QUICK ACTION BAR -->
+<div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2rem;">
+  <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary btn-sm">+ Add New Product</a>
+  <a href="{% url 'dashboard:category_create' %}" class="btn btn-secondary btn-sm">+ Add Category</a>
+  <a href="{% url 'dashboard:order_list' %}" class="btn btn-secondary btn-sm">Review All Orders</a>
+</div>
+
+<!-- TWO COLUMN DATA SECTION -->
+<div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+  <!-- Recent Orders Card -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2 class="admin-card-title">Recent Orders</h2>
+      <a href="{% url 'dashboard:order_list' %}" style="font-size: 0.82rem; font-weight: 600; color: var(--admin-accent);">View All Orders →</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order Number</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+            <tr>
+              <td style="font-weight: 700;">
+                <a href="{% url 'dashboard:order_detail' order_number=order.order_number %}" style="color: var(--admin-accent);">
+                  #{{ order.order_number }}
+                </a>
+              </td>
+              <td>
+                <div style="font-weight: 600;">{{ order.full_name }}</div>
+                <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ order.email }}</div>
+              </td>
+              <td>{{ order.total_quantity }}</td>
+              <td>
+                <span class="status-pill {% if order.order_status == 'DELIVERED' %}pill-delivered{% elif order.order_status == 'SHIPPED' %}pill-shipped{% elif order.order_status == 'CANCELLED' %}pill-cancelled{% elif order.order_status == 'CONFIRMED' %}pill-confirmed{% else %}pill-pending{% endif %}">
+                  {{ order.get_order_status_display }}
+                </span>
+              </td>
+              <td style="font-weight: 700;">₹{{ order.total }}</td>
+              <td style="color: var(--admin-text-muted); font-size: 0.8rem;">{{ order.created_at|date:"M d, Y" }}</td>
+              <td>
+                <a href="{% url 'dashboard:order_detail' order_number=order.order_number %}" class="action-btn">
+                  Manage
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--admin-text-muted); padding: 2rem;">No orders registered yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Low Stock Warning Card & Category Performance -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+    <!-- Low Stock Inventory Warnings -->
+    <div class="admin-card" style="margin-bottom: 0;">
+      <div class="admin-card-header">
+        <h2 class="admin-card-title">Inventory Health (Lowest Stock)</h2>
+        <a href="{% url 'dashboard:product_list' %}" style="font-size: 0.82rem; font-weight: 600; color: var(--admin-accent);">Inventory List →</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>SKU</th>
+              <th>Stock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prod in low_stock_products %}
+              <tr>
+                <td>
+                  <div style="font-weight: 600;">{{ prod.name }}</div>
+                  <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ prod.category.name }}</div>
+                </td>
+                <td style="font-size: 0.8rem; color: var(--admin-text-muted);">{{ prod.sku }}</td>
+                <td>
+                  <span style="font-weight: 700; {% if prod.stock <= 5 %}color: #DC2626;{% else %}color: #D97706;{% endif %}">
+                    {{ prod.stock }} units
+                  </span>
+                </td>
+                <td>
+                  <a href="{% url 'dashboard:product_edit' product_id=prod.id %}" class="action-btn">
+                    Restock
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--admin-text-muted); padding: 1.5rem;">All products maintain comfortable reserves.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Category Distribution -->
+    <div class="admin-card" style="margin-bottom: 0;">
+      <div class="admin-card-header">
+        <h2 class="admin-card-title">Catalog Distribution</h2>
+        <a href="{% url 'dashboard:category_list' %}" style="font-size: 0.82rem; font-weight: 600; color: var(--admin-accent);">Categories →</a>
+      </div>
+      <div style="padding: 1.25rem 1.5rem;">
+        {% for cat in categories_stats %}
+          <div style="margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem;">
+              <span>{{ cat.name }}</span>
+              <span>{{ cat.product_count }} products</span>
+            </div>
+            <div style="height: 6px; background: #E5E7EB; border-radius: 99px; overflow: hidden;">
+              <div style="height: 100%; width: {% widthratio cat.product_count 16 100 %}%; background: var(--admin-accent); border-radius: 99px;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

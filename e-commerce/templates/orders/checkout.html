@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Secure Checkout — Aura Living{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 5rem;">
+  <div style="margin-bottom: 2rem;">
+    <h1 class="font-serif" style="font-size: 2.25rem; font-weight: 600; margin-bottom: 0.35rem;">Checkout</h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">Complete your order details below.</p>
+  </div>
+
+  <form action="{% url 'orders:place_order' %}" method="POST" id="checkout-form">
+    {% csrf_token %}
+
+    <div class="checkout-grid">
+      <!-- Left Column: Forms -->
+      <div>
+        <!-- 1. Customer & Shipping Details -->
+        <div class="checkout-card">
+          <h2 class="checkout-card-title">
+            <span class="step-number">1</span>
+            Shipping & Contact Details
+          </h2>
+
+          {% if saved_addresses %}
+            <div style="margin-bottom: 1.5rem; background: var(--bg-muted); padding: 1rem; border-radius: var(--radius-sm);">
+              <label class="form-label" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;">Quick Fill from Saved Addresses:</label>
+              <select id="saved-address-selector" class="form-select" onchange="applySavedAddress(this)">
+                <option value="">-- Choose saved address --</option>
+                {% for addr in saved_addresses %}
+                  <option value="{{ addr.id }}"
+                    data-name="{{ addr.full_name }}"
+                    data-phone="{{ addr.phone }}"
+                    data-street="{{ addr.street_address }}"
+                    data-apt="{{ addr.apartment }}"
+                    data-city="{{ addr.city }}"
+                    data-state="{{ addr.state }}"
+                    data-postal="{{ addr.postal_code }}"
+                    data-country="{{ addr.country }}">
+                    {{ addr.full_name }} — {{ addr.street_address }}, {{ addr.city }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="full_name" id="ship-name" value="{{ initial_full_name }}" class="form-input" placeholder="e.g. Julian Mercer" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" name="email" id="ship-email" value="{{ initial_email }}" class="form-input" placeholder="e.g. julian@example.com" required>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" name="phone" id="ship-phone" value="{{ initial_phone }}" class="form-input" placeholder="+91 98765 43210" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country *</label>
+              <select name="country" id="ship-country" class="form-select" required>
+                <option value="India" selected>India</option>
+                <option value="United States">United States</option>
+                <option value="United Arab Emirates">United Arab Emirates</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Singapore">Singapore</option>
+                <option value="Germany">Germany</option>
+                <option value="Japan">Japan</option>
+                <option value="Australia">Australia</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Flat / House No., Street Address *</label>
+            <input type="text" name="street_address" id="ship-street" value="{{ initial_street }}" class="form-input" placeholder="e.g. 402 Palm Grove Residences, Indiranagar 100ft Road" required>
+          </div>
+
+          <div class="form-row three-col">
+            <div class="form-group">
+              <label class="form-label">Landmark / Locality</label>
+              <input type="text" name="apartment" id="ship-apt" value="{{ initial_apartment }}" class="form-input" placeholder="Near Metro Station">
+            </div>
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              <input type="text" name="city" id="ship-city" value="{{ initial_city }}" class="form-input" placeholder="e.g. Bengaluru, Mumbai, Delhi" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State *</label>
+              <input type="text" name="state" id="ship-state" value="{{ initial_state }}" class="form-input" placeholder="e.g. Karnataka, Maharashtra" required>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label">PIN Code (6 digits) *</label>
+              <input type="text" name="postal_code" id="ship-postal" value="{{ initial_postal }}" class="form-input" placeholder="e.g. 560038" maxlength="6" required>
+            </div>
+            {% if user.is_authenticated %}
+              <div class="form-group" style="display: flex; align-items: flex-end; padding-bottom: 0.75rem;">
+                <label class="checkbox-label">
+                  <input type="checkbox" name="save_address" value="1" class="form-checkbox" checked>
+                  Save to my address book
+                </label>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- 2. Payment Method -->
+        <div class="checkout-card">
+          <h2 class="checkout-card-title">
+            <span class="step-number">2</span>
+            Payment Mode (India)
+          </h2>
+
+          <div class="payment-options-grid">
+            <label class="payment-radio-card active" onclick="selectPayment(this, 'upi-details-box')">
+              <input type="radio" name="payment_method" value="UPI" checked style="accent-color: var(--accent-bronze);">
+              <div>
+                <div style="font-weight: 700; font-size: 0.9rem;">UPI / QR (Instant)</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">GPay, PhonePe, Paytm, BHIM</div>
+              </div>
+            </label>
+
+            <label class="payment-radio-card" onclick="selectPayment(this, 'card-details-box')">
+              <input type="radio" name="payment_method" value="CARD" style="accent-color: var(--accent-bronze);">
+              <div>
+                <div style="font-weight: 700; font-size: 0.9rem;">Cards (Debit / Credit)</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">RuPay, Visa, Mastercard</div>
+              </div>
+            </label>
+
+            <label class="payment-radio-card" onclick="selectPayment(this, 'netbanking-details-box')">
+              <input type="radio" name="payment_method" value="NETBANKING" style="accent-color: var(--accent-bronze);">
+              <div>
+                <div style="font-weight: 700; font-size: 0.9rem;">Net Banking</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">HDFC, ICICI, SBI, Axis, Kotak</div>
+              </div>
+            </label>
+
+            <label class="payment-radio-card" onclick="selectPayment(this, 'cod-details-box')">
+              <input type="radio" name="payment_method" value="COD" style="accent-color: var(--accent-bronze);">
+              <div>
+                <div style="font-weight: 700; font-size: 0.9rem;">Cash on Delivery (COD)</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Pay cash/UPI on arrival</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- UPI simulation -->
+          <div id="upi-details-box" style="background: var(--bg-muted); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <label class="form-label">Virtual Payment Address (VPA / UPI ID)</label>
+              <input type="text" class="form-input" placeholder="e.g. yourname@okhdfcbank or 9876543210@paytm" value="customer@upi">
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.4rem;">
+              <span>⚡</span> Simulated instant UPI authorization. Fast, secure, zero transaction fee.
+            </div>
+          </div>
+
+          <!-- Card Simulation Fields -->
+          <div id="card-details-box" style="display: none; background: var(--bg-muted); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+            <div class="form-group">
+              <label class="form-label">Card Number (RuPay, Visa, Mastercard)</label>
+              <input type="text" class="form-input" placeholder="4242 •••• •••• 4242" value="4242 4242 4242 4242">
+            </div>
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label class="form-label">Expiry Date</label>
+                <input type="text" class="form-input" placeholder="MM/YY" value="12/28">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Security Code (CVV)</label>
+                <input type="password" class="form-input" placeholder="•••" value="888" maxlength="4">
+              </div>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">
+              🔒 Simulated test payment gateway. No live credit card is charged.
+            </div>
+          </div>
+
+          <div id="netbanking-details-box" style="display: none; background: var(--bg-muted); padding: 1.25rem; border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--text-muted);">
+            <label class="form-label">Select Your Bank</label>
+            <select class="form-select">
+              <option>HDFC Bank</option>
+              <option>State Bank of India (SBI)</option>
+              <option>ICICI Bank</option>
+              <option>Axis Bank</option>
+              <option>Kotak Mahindra Bank</option>
+            </select>
+          </div>
+
+          <div id="cod-details-box" style="display: none; background: var(--bg-muted); padding: 1rem; border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--text-muted);">
+            Payment of ₹{{ cart.grand_total|intcomma }} will be collected upon arrival by the BlueDart courier.
+          </div>
+        </div>
+
+        <!-- 3. Notes -->
+        <div class="checkout-card">
+          <h2 class="checkout-card-title">
+            <span class="step-number">3</span>
+            Delivery Notes (Optional)
+          </h2>
+          <textarea name="customer_notes" rows="2" class="form-textarea" placeholder="Specific delivery instructions, gate code, or gift note..."></textarea>
+        </div>
+      </div>
+
+      <!-- Right Column: Authoritative Order Review -->
+      <div>
+        <div class="order-summary-box" style="position: sticky; top: 90px;">
+          <h2 class="summary-title">Order Overview ({{ cart.total_items }})</h2>
+
+          <!-- Cart items preview -->
+          <div style="max-height: 280px; overflow-y: auto; margin-bottom: 1.5rem; padding-right: 0.5rem;">
+            {% for item in items %}
+              <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light);">
+                <img src="{{ item.product.get_image }}" alt="{{ item.product.name }}" style="width: 52px; height: 52px; border-radius: 4px; object-fit: cover; flex-shrink: 0;">
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ item.product.name }}</div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">Qty: {{ item.quantity }} {% if item.variant %}• {{ item.variant.name }}{% endif %}</div>
+                </div>
+                <div style="font-weight: 700; font-size: 0.9rem;">₹{{ item.line_total|intcomma }}</div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Calculated Numbers -->
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>₹{{ cart.subtotal|intcomma }}</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Delivery Across India</span>
+            <span>
+              {% if cart.shipping_cost == 0 %}
+                <strong style="color: var(--color-success);">FREE</strong>
+              {% else %}
+                ₹{{ cart.shipping_cost|intcomma }}
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="summary-row">
+            <span>Estimated GST (18%)</span>
+            <span>₹{{ cart.tax_estimate|intcomma }}</span>
+          </div>
+
+          <div class="summary-row total">
+            <span>Authoritative Total</span>
+            <span style="color: var(--accent-bronze);">₹{{ cart.grand_total|intcomma }}</span>
+          </div>
+
+          <button type="submit" class="btn btn-accent btn-block btn-lg" style="margin-top: 1.5rem;">
+            Complete Order (₹{{ cart.grand_total }})
+          </button>
+
+          <p style="font-size: 0.75rem; color: var(--text-subtle); text-align: center; margin-top: 1rem; line-height: 1.4;">
+            By completing this order, you confirm acceptance of our Terms of Service and Privacy Policy.
+          </p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  function selectPayment(element, targetBoxId) {
+    document.querySelectorAll('.payment-radio-card').forEach(c => c.classList.remove('active'));
+    element.classList.add('active');
+    ['upi-details-box', 'card-details-box', 'netbanking-details-box', 'cod-details-box'].forEach(id => {
+      const box = document.getElementById(id);
+      if (box) box.style.display = (id === targetBoxId) ? 'block' : 'none';
+    });
+  }
+
+  function applySavedAddress(select) {
+    const opt = select.options[select.selectedIndex];
+    if (!opt.value) return;
+    document.getElementById('ship-name').value = opt.getAttribute('data-name') || '';
+    document.getElementById('ship-phone').value = opt.getAttribute('data-phone') || '';
+    document.getElementById('ship-street').value = opt.getAttribute('data-street') || '';
+    document.getElementById('ship-apt').value = opt.getAttribute('data-apt') || '';
+    document.getElementById('ship-city').value = opt.getAttribute('data-city') || '';
+    document.getElementById('ship-state').value = opt.getAttribute('data-state') || '';
+    document.getElementById('ship-postal').value = opt.getAttribute('data-postal') || '';
+    const country = opt.getAttribute('data-country');
+    if (country) document.getElementById('ship-country').value = country;
+  }
+</script>
+{% endblock %}

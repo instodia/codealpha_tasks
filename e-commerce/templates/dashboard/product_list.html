@@ -1,0 +1,95 @@
+{% extends 'dashboard/base_admin.html' %}
+{% load humanize %}
+
+{% block page_heading %}Product & Inventory Catalog{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card">
+  <div class="admin-card-header">
+    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+      <h2 class="admin-card-title">All Products ({{ products.count }})</h2>
+      <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary btn-sm">+ New Product</a>
+    </div>
+
+    <!-- Search & Filter Form -->
+    <form method="GET" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search name or SKU..." class="form-input" style="width: 200px; padding: 0.4rem 0.75rem; font-size: 0.82rem;">
+      <select name="category" class="form-select" style="width: auto; padding: 0.4rem 0.75rem; font-size: 0.82rem;" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:'i' %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.85rem;">Filter</button>
+      {% if query or selected_category %}
+        <a href="{% url 'dashboard:product_list' %}" class="btn btn-sm" style="color: #DC2626; font-size: 0.8rem;">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Artifact</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in products %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <img src="{{ prod.get_image }}" alt="{{ prod.name }}" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover;">
+                <div>
+                  <div style="font-weight: 600;">{{ prod.name }}</div>
+                  {% if prod.discount_price %}
+                    <div style="font-size: 0.72rem; color: #DC2626; font-weight: 700;">Sale: ₹{{ prod.discount_price }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td style="font-family: monospace; font-size: 0.82rem;">{{ prod.sku }}</td>
+            <td>{{ prod.category.name }}</td>
+            <td style="font-weight: 700;">₹{{ prod.price }}</td>
+            <td>
+              <span style="font-weight: 700; {% if prod.stock <= 5 %}color: #DC2626;{% else %}color: #166534;{% endif %}">
+                {{ prod.stock }}
+              </span>
+            </td>
+            <td>
+              {% if prod.in_stock %}
+                <span class="status-pill pill-confirmed">Active</span>
+              {% else %}
+                <span class="status-pill pill-cancelled">Out of Stock</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="action-btn-group">
+                <a href="{% url 'products:product_detail' slug=prod.slug %}" target="_blank" class="action-btn" title="View in live store">
+                  View
+                </a>
+                <a href="{% url 'dashboard:product_edit' product_id=prod.id %}" class="action-btn" title="Edit specifications">
+                  Edit
+                </a>
+                <a href="{% url 'dashboard:product_delete' product_id=prod.id %}" class="action-btn action-btn-danger" title="Delete product">
+                  Delete
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--admin-text-muted); padding: 2.5rem;">No products found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

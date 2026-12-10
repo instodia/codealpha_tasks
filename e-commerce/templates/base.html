@@ -1,0 +1,299 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Aura Living — Curated Essentials for Thoughtful Living{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Aura Living creates and curates elevated workspace artifacts, studio acoustics, hand-thrown ceramics, and everyday minimalist carry.{% endblock %}">
+  
+  <!-- Modern Editorial Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Announcement Bar -->
+  <div class="announcement-bar">
+    Complimentary express delivery across India on orders over <strong>₹999</strong> • <strong>Winter/Spring 2026</strong> Release
+  </div>
+
+  <!-- Main Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- Mobile Hamburger Button -->
+      <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Open mobile navigation">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Brand Logo -->
+      <div class="logo-area">
+        <a href="{% url 'core:home' %}" class="brand-logo">
+          AURA<span>LIVING</span>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <a href="{% url 'products:product_list' %}" class="nav-link">Shop All</a>
+        <a href="{% url 'products:product_list' %}?category=mobiles-tablets" class="nav-link">Mobiles</a>
+        <a href="{% url 'products:product_list' %}?category=laptops-computers" class="nav-link">Laptops</a>
+        <a href="{% url 'products:product_list' %}?category=audio-headphones" class="nav-link">Audio</a>
+        <a href="{% url 'products:product_list' %}?category=fashion-footwear" class="nav-link">Fashion</a>
+        <a href="{% url 'core:about' %}" class="nav-link">Philosophy</a>
+      </nav>
+
+      <!-- Search & Utility Actions -->
+      <div class="header-actions">
+        <!-- Live Search Input -->
+        <div class="search-container">
+          <form action="{% url 'products:product_list' %}" method="GET" class="search-input-wrapper">
+            <input type="text" name="q" id="header-search-input" class="search-input" placeholder="Search curated artifacts..." autocomplete="off">
+            <button type="submit" class="search-icon-btn" aria-label="Submit search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+          </form>
+          <!-- Dynamic Autocomplete Results Dropdown -->
+          <div id="search-dropdown-results" class="search-dropdown"></div>
+        </div>
+
+        <!-- Account / Login -->
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}" class="icon-btn" title="Account: {{ user.username }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </a>
+          {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'dashboard:index' %}" class="icon-btn" title="Admin Dashboard" style="color: var(--accent-bronze);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="icon-btn" title="Sign In">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </a>
+        {% endif %}
+
+        <!-- Bag / Cart Drawer Trigger -->
+        <a href="{% url 'cart:cart_detail' %}" class="icon-btn cart-drawer-trigger" aria-label="Shopping bag">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge" style="{% if cart_count == 0 %}display: none;{% endif %}">{{ cart_count }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categories Subbar Strip (All 8 Categories) -->
+  <nav class="categories-subbar" aria-label="Browse Top Categories">
+    <div class="container categories-subbar-inner">
+      <a href="{% url 'products:product_list' %}" class="subbar-chip {% if not selected_category_slug %}active{% endif %}">
+        All Collections
+      </a>
+      {% for cat in global_categories %}
+        <a href="{% url 'products:product_list' %}?category={{ cat.slug }}" class="subbar-chip {% if selected_category_slug == cat.slug %}active{% endif %}">
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>
+  <aside class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile Navigation">
+    <div class="drawer-header">
+      <div class="brand-logo" style="font-size: 1.25rem;">AURA<span>LIVING</span></div>
+      <button type="button" class="icon-btn" id="mobile-drawer-close" aria-label="Close menu">✕</button>
+    </div>
+
+    <form action="{% url 'products:product_list' %}" method="GET" class="mobile-search-form">
+      <div class="search-input-wrapper">
+        <input type="text" name="q" class="search-input" placeholder="Search collection...">
+      </div>
+    </form>
+
+    <div class="mobile-nav-links">
+      <a href="{% url 'core:home' %}" class="mobile-nav-link">Home</a>
+      <a href="{% url 'products:product_list' %}" class="mobile-nav-link">All Products</a>
+      {% for cat in global_categories %}
+        <a href="{% url 'products:product_list' %}?category={{ cat.slug }}" class="mobile-nav-link">{{ cat.name }}</a>
+      {% endfor %}
+      <a href="{% url 'core:about' %}" class="mobile-nav-link">Brand Philosophy</a>
+      <a href="{% url 'core:contact' %}" class="mobile-nav-link">Concierge & Contact</a>
+      {% if user.is_staff %}
+        <a href="{% url 'dashboard:index' %}" class="mobile-nav-link" style="color: var(--accent-bronze); font-weight: 700;">★ Admin Portal</a>
+      {% endif %}
+    </div>
+
+    <div class="mobile-nav-footer">
+      {% if user.is_authenticated %}
+        <p style="margin-bottom: 0.5rem;">Signed in as <strong>{{ user.username }}</strong></p>
+        <div style="display: flex; gap: 0.75rem;">
+          <a href="{% url 'accounts:profile' %}" class="btn btn-secondary btn-sm" style="flex: 1;">My Profile</a>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-secondary btn-sm">Sign Out</a>
+        </div>
+      {% else %}
+        <p style="margin-bottom: 0.5rem; color: var(--text-muted);">Sign in to access your saved orders & address book</p>
+        <div style="display: flex; gap: 0.75rem;">
+          <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm" style="flex: 1;">Sign In</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-sm" style="flex: 1;">Register</a>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- Sliding Cart Drawer -->
+  <div class="cart-drawer-backdrop" id="cart-drawer-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping Bag Drawer">
+    <div class="cart-drawer-header">
+      <div class="cart-drawer-title">Shopping Bag (<span class="cart-badge-text">{{ cart_count }}</span>)</div>
+      <button type="button" class="icon-btn" id="cart-drawer-close" aria-label="Close cart">✕</button>
+    </div>
+
+    <div class="free-shipping-meter">
+      <div id="free-shipping-desc">Add more items for free shipping</div>
+      <div class="progress-bar-bg">
+        <div id="free-shipping-fill" class="progress-bar-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Items Container (Populated via dynamic JSON or empty state) -->
+    <div class="cart-drawer-items" id="cart-drawer-items-list">
+      <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+        <p>Loading your bag...</p>
+      </div>
+    </div>
+
+    <div class="cart-drawer-footer">
+      <div class="subtotal-row">
+        <span>Estimated Subtotal</span>
+        <span id="drawer-subtotal">₹{{ cart_subtotal }}</span>
+      </div>
+      <p class="cart-tax-notice">Taxes and shipping calculated at checkout.</p>
+      <div class="cart-drawer-actions">
+        <a href="{% url 'cart:cart_detail' %}" class="btn btn-secondary btn-sm">View Bag</a>
+        <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-sm">Checkout</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Site Content Container -->
+  <main class="site-wrapper" id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Django Messages to Toast Sync -->
+  {% if messages %}
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        {% for message in messages %}
+          showToast("{{ message|escapejs }}", "{% if message.tags == 'error' or message.tags == 'danger' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}");
+        {% endfor %}
+      });
+    </script>
+  {% endif %}
+
+  <!-- Comprehensive Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Ethos -->
+        <div>
+          <div class="brand-logo" style="color: #FFFFFF; font-size: 1.4rem; margin-bottom: 0.85rem;">
+            AURA<span>LIVING</span>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.6; color: #9499A8; max-width: 340px; margin-bottom: 1.5rem;">
+            Objects created with reverence for honest materials, refined acoustics, and purposeful simplicity. Designed to endure a lifetime of daily touch.
+          </p>
+          <div style="display: flex; gap: 0.75rem; color: #FFFFFF;">
+            <span style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em; color: #D6B26A;">BENGALURU • MUMBAI • NEW DELHI</span>
+          </div>
+        </div>
+
+        <!-- Curated Collections -->
+        <div>
+          <div class="footer-col-title">Collections</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'products:product_list' %}">All Objects</a></li>
+            {% for cat in global_categories %}
+              <li><a href="{% url 'products:product_list' %}?category={{ cat.slug }}">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Customer Concierge -->
+        <div>
+          <div class="footer-col-title">Customer Concierge</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'core:about' %}">About Our Atelier</a></li>
+            <li><a href="{% url 'core:contact' %}">Contact & Inquiries</a></li>
+            <li><a href="{% url 'accounts:profile' %}">Order Tracking</a></li>
+            <li><a href="{% url 'cart:cart_detail' %}">Shipping & Returns</a></li>
+            <li><a href="{% url 'dashboard:index' %}">Staff Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter Subscription -->
+        <div>
+          <div class="footer-col-title">Private Releases</div>
+          <p style="font-size: 0.85rem; color: #9499A8; margin-bottom: 1rem; line-height: 1.5;">
+            Join our private registry for limited edition releases, design essays, and material studies.
+          </p>
+          <form action="{% url 'core:newsletter_subscribe' %}" method="POST" style="display: flex; flex-direction: column; gap: 0.5rem;">
+            {% csrf_token %}
+            <div style="display: flex;">
+              <input type="email" name="email" placeholder="Your email address" required style="flex: 1; padding: 0.65rem 0.85rem; font-size: 0.85rem; border: 1px solid #33363F; background: #1C1E23; color: #FFFFFF; border-radius: 4px 0 0 4px; outline: none;">
+              <button type="submit" class="btn btn-accent btn-sm" style="border-radius: 0 4px 4px 0; padding: 0 1.25rem;">Join</button>
+            </div>
+            <span style="font-size: 0.72rem; color: #6D7382;">We respect your inbox. Unsubscribe at any time.</span>
+          </form>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          © 2026 AURA LIVING INC. ALL RIGHTS RESERVED. CRAFTED WITH HONEST MATERIALS.
+        </div>
+        <div style="display: flex; gap: 1.5rem;">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Authenticity Guarantee</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

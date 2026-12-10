@@ -1,0 +1,94 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block page_heading %}{{ title }}{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card" style="max-width: 860px;">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">{{ title }}</h2>
+    <a href="{% url 'dashboard:product_list' %}" class="btn btn-secondary btn-sm">← Back to Product List</a>
+  </div>
+
+  <div style="padding: 2rem;">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-row two-col">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          {{ form.name }}
+          {% if form.name.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          {{ form.category }}
+          {% if form.category.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.category.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row three-col">
+        <div class="form-group">
+          <label class="form-label">SKU Identifier *</label>
+          {{ form.sku }}
+          {% if form.sku.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.sku.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Base Retail Price (₹) *</label>
+          {{ form.price }}
+          {% if form.price.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.price.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Discount Price (₹)</label>
+          {{ form.discount_price }}
+          {% if form.discount_price.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.discount_price.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row two-col">
+        <div class="form-group">
+          <label class="form-label">Inventory Stock Units *</label>
+          {{ form.stock }}
+          {% if form.stock.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.stock.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Primary Image URL</label>
+          {{ form.primary_image_url }}
+          {% if form.primary_image_url.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.primary_image_url.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Short Summary (for product card & SEO)</label>
+        {{ form.short_description }}
+        {% if form.short_description.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.short_description.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Full Narrative Description</label>
+        {{ form.description }}
+        {% if form.description.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.description.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div style="display: flex; gap: 2rem; margin: 1.5rem 0; flex-wrap: wrap;">
+        <label class="checkbox-label">
+          {{ form.is_available }}
+          Available for Online Purchase
+        </label>
+        <label class="checkbox-label">
+          {{ form.is_featured }}
+          Feature on Homepage
+        </label>
+        <label class="checkbox-label">
+          {{ form.is_bestseller }}
+          Mark as Bestseller
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--admin-border); padding-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary">Save Product</button>
+        <a href="{% url 'dashboard:product_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

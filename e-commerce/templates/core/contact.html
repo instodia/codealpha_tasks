@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Concierge & Inquiries — Aura Living{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3.5rem 1rem 6rem; max-width: 980px;">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent-bronze); font-weight: 700;">Client Concierge</span>
+    <h1 class="font-serif" style="font-size: 2.5rem; font-weight: 600; margin-top: 0.35rem;">How May We Assist You?</h1>
+    <p style="color: var(--text-muted); font-size: 1rem; max-width: 520px; margin: 0.5rem auto 0;">
+      Whether you are seeking custom architectural finishes, trade pricing, or order care, our team is at your disposal.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr; gap: 3rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem;">
+      <!-- Inquiry Form -->
+      <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 2rem;">
+        <h2 class="font-serif" style="font-size: 1.35rem; font-weight: 600; margin-bottom: 1.5rem;">Send a Message</h2>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-input" placeholder="e.g. Elena Rostova" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="email" class="form-input" placeholder="elena@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" name="subject" class="form-input" placeholder="Custom Order Inquiry / Trade Requisition">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message *</label>
+            <textarea name="message" rows="4" class="form-textarea" placeholder="Detail your inquiry..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            Transmit Inquiry
+          </button>
+        </form>
+      </div>
+
+      <!-- Atelier Studios & Contact Info -->
+      <div style="display: flex; flex-direction: column; gap: 1.75rem;">
+        <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.75rem;">
+          <h3 class="font-serif" style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.75rem;">Bengaluru Atelier & Flagship</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            100 Feet Road, HAL 2nd Stage, Indiranagar<br>
+            Bengaluru, Karnataka 560038<br>
+            Direct: +91 (080) 4123-9800<br>
+            Hours: Mon–Sat, 10:30 – 19:30 IST
+          </p>
+        </div>
+
+        <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.75rem;">
+          <h3 class="font-serif" style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.75rem;">Mumbai Design Studio</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            One BKC, G-Block, Bandra Kurla Complex<br>
+            Bandra East, Mumbai, Maharashtra 400051<br>
+            Direct: +91 (022) 6789-2100
+          </p>
+        </div>
+
+        <div style="background-color: var(--accent-bronze-light); border: 1px solid var(--border-medium); border-radius: var(--radius-md); padding: 1.5rem;">
+          <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">Architectural & Trade Program</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+            We offer tiered volume pricing and custom dimensional fabrication for interior designers, architects, and studio spaces.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block page_heading %}{{ title }}{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card" style="max-width: 700px;">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">{{ title }}</h2>
+    <a href="{% url 'dashboard:category_list' %}" class="btn btn-secondary btn-sm">← Back to Category List</a>
+  </div>
+
+  <div style="padding: 2rem;">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Category Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div style="color: #DC2626; font-size: 0.78rem;">{{ form.name.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Narrative Description</label>
+        {{ form.description }}
+      </div>
+
+      <div class="form-row two-col">
+        <div class="form-group">
+          <label class="form-label">Cover Image URL</label>
+          {{ form.image_url }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Order Sequence</label>
+          {{ form.display_order }}
+        </div>
+      </div>
+
+      <div class="form-group" style="margin: 1.5rem 0;">
+        <label class="checkbox-label">
+          {{ form.is_featured }}
+          Feature on Storefront Homepage
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--admin-border); padding-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary">Save Category</button>
+        <a href="{% url 'dashboard:category_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

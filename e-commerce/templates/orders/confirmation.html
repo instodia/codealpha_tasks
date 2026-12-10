@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Order #{{ order.order_number }} Confirmed — Aura Living{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1rem 5rem;">
+  <div class="confirmation-container">
+    <div class="confirmation-header">
+      <div class="check-icon-circle">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent-bronze); font-weight: 700;">
+        Payment Authorized & Verified
+      </span>
+      <h1 class="font-serif" style="font-size: 2.2rem; font-weight: 600; margin: 0.5rem 0;">
+        Thank You for Your Order
+      </h1>
+      <p style="color: var(--text-muted); font-size: 1rem; max-width: 520px; margin: 0 auto;">
+        We have received your requisition. A digital receipt has been dispatched to <strong>{{ order.email }}</strong>.
+      </p>
+    </div>
+
+    <!-- Order Metadata Pill Box -->
+    <div style="background-color: var(--bg-muted); border-radius: var(--radius-sm); padding: 1.25rem; margin: 2rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; text-align: center;">
+      <div>
+        <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-subtle); font-weight: 600;">Order Identifier</div>
+        <div style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">#{{ order.order_number }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-subtle); font-weight: 600;">Order Date</div>
+        <div style="font-size: 0.95rem; font-weight: 600;">{{ order.created_at|date:"M d, Y" }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-subtle); font-weight: 600;">Status</div>
+        <div style="font-size: 0.85rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 0.15rem 0.5rem; border-radius: 999px; display: inline-block;">
+          {{ order.get_order_status_display }}
+        </div>
+      </div>
+      <div>
+        <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-subtle); font-weight: 600;">Courier</div>
+        <div style="font-size: 0.95rem; font-weight: 600;">{{ order.shipping_carrier }}</div>
+      </div>
+    </div>
+
+    <!-- Ordered Items -->
+    <div style="margin-bottom: 2rem;">
+      <h2 class="font-serif" style="font-size: 1.35rem; font-weight: 600; margin-bottom: 1rem;">Items in Your Shipment</h2>
+      <div style="border: 1px solid var(--border-light); border-radius: var(--radius-sm); overflow: hidden;">
+        {% for item in items %}
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-light); background: var(--bg-surface);">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              {% if item.product_image_url %}
+                <img src="{{ item.product_image_url }}" alt="{{ item.product_name }}" style="width: 50px; height: 50px; border-radius: 4px; object-fit: cover;">
+              {% endif %}
+              <div>
+                <div style="font-weight: 600; font-size: 0.95rem;">{{ item.product_name }}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">
+                  Qty: {{ item.quantity }} {% if item.variant_details %}• {{ item.variant_details }}{% endif %}
+                </div>
+              </div>
+            </div>
+            <div style="font-weight: 700; font-size: 0.95rem;">₹{{ item.line_total }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Two Column: Shipping & Authoritative Financials -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2.5rem;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+        <!-- Shipping Address -->
+        <div style="background-color: var(--bg-muted); border-radius: var(--radius-sm); padding: 1.25rem;">
+          <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 0.75rem;">Shipping Destination</h3>
+          <div style="font-size: 0.9rem; line-height: 1.6; color: var(--text-main);">
+            <strong>{{ order.full_name }}</strong><br>
+            {{ order.shipping_address }}{% if order.apartment %}, {{ order.apartment }}{% endif %}<br>
+            {{ order.city }}, {{ order.state }} {{ order.postal_code }}<br>
+            {{ order.country }}<br>
+            Phone: {{ order.phone }}
+          </div>
+        </div>
+
+        <!-- Financial Breakdown -->
+        <div style="background-color: var(--bg-muted); border-radius: var(--radius-sm); padding: 1.25rem;">
+          <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 0.75rem;">Payment Summary</h3>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem;">
+            <span>Subtotal</span>
+            <span>₹{{ order.subtotal }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem;">
+            <span>Delivery (India)</span>
+            <span>{% if order.shipping_cost == 0 %}FREE{% else %}₹{{ order.shipping_cost }}{% endif %}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem;">
+            <span>Estimated GST (18%)</span>
+            <span>₹{{ order.tax }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-medium); color: var(--accent-bronze);">
+            <span>Total Paid</span>
+            <span>₹{{ order.total }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center;">
+      <button type="button" class="btn btn-secondary" onclick="window.print()">
+        🖨 Print Invoice / Receipt
+      </button>
+      <a href="{% url 'orders:order_detail' order_number=order.order_number %}" class="btn btn-secondary">
+        Track Shipment
+      </a>
+      <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+        Return to Catalog
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

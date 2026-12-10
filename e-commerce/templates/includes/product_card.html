@@ -1,0 +1,62 @@
+{% load humanize %}
+<article class="product-card">
+  <div class="product-thumb-wrapper">
+    <a href="{% url 'products:product_detail' slug=product.slug %}" aria-label="View {{ product.name }}">
+      <img src="{{ product.get_image }}" alt="{{ product.name }}" class="product-thumb" loading="lazy">
+    </a>
+
+    <!-- Badges -->
+    {% if not product.in_stock %}
+      <span class="badge-tag badge-out-of-stock">Sold Out</span>
+    {% elif product.discount_percent > 0 %}
+      <span class="badge-tag badge-sale">-{{ product.discount_percent }}%</span>
+    {% elif product.is_bestseller %}
+      <span class="badge-tag badge-bestseller">Bestseller</span>
+    {% endif %}
+  </div>
+
+  <div class="product-content">
+    <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}" class="product-cat">
+      {{ product.category.name }}
+    </a>
+
+    <h3 class="product-title">
+      <a href="{% url 'products:product_detail' slug=product.slug %}">
+        {{ product.name }}
+      </a>
+    </h3>
+
+    <div class="product-rating">
+      <span class="star-icon">★</span>
+      <span style="font-weight: 600; color: var(--text-main);">{{ product.rating }}</span>
+      <span>({{ product.review_count }})</span>
+    </div>
+
+    <div class="product-pricing">
+      <span class="current-price">₹{{ product.effective_price|intcomma }}</span>
+      {% if product.discount_price and product.discount_price < product.price %}
+        <span class="original-price">₹{{ product.price|intcomma }}</span>
+      {% endif %}
+    </div>
+
+    <!-- Quick Add Form -->
+    {% if product.in_stock %}
+      <form action="{% url 'cart:add_to_cart' %}" method="POST" class="ajax-add-to-cart-form">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="card-action-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Add to Bag
+        </button>
+      </form>
+    {% else %}
+      <button type="button" class="card-action-btn" disabled>
+        Backorder Soon
+      </button>
+    {% endif %}
+  </div>
+</article>

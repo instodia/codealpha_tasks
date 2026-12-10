@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Track Order #{{ order.order_number }} — Aura Living{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
+  <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <a href="{% url 'core:home' %}">Home</a>
+    <span>/</span>
+    {% if user.is_authenticated %}
+      <a href="{% url 'accounts:profile' %}">Account</a>
+      <span>/</span>
+    {% endif %}
+    <span style="color: var(--text-main); font-weight: 600;">Order #{{ order.order_number }}</span>
+  </nav>
+
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+    <div>
+      <h1 class="font-serif" style="font-size: 2.2rem; font-weight: 600; margin-bottom: 0.25rem;">
+        Order #{{ order.order_number }}
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.92rem;">
+        Placed on {{ order.created_at|date:"F d, Y \a\t g:i A" }}
+      </p>
+    </div>
+
+    <div>
+      <span style="font-size: 0.85rem; font-weight: 700; padding: 0.4rem 0.9rem; border-radius: 999px;
+        {% if order.order_status == 'DELIVERED' %}background: #DCFCE7; color: #166534;
+        {% elif order.order_status == 'SHIPPED' %}background: #DBEAFE; color: #1E40AF;
+        {% elif order.order_status == 'CANCELLED' %}background: #FEE2E2; color: #991B1B;
+        {% else %}background: #FEF3C7; color: #92400E;{% endif %}">
+        ● {{ order.get_order_status_display }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Tracking Status Pipeline Visual -->
+  <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.75rem; margin-bottom: 2.5rem;">
+    <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 1.5rem;">
+      Fulfillment Timeline
+    </h3>
+    <div style="display: flex; justify-content: space-between; position: relative;">
+      <div style="flex: 1; text-align: center; position: relative;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; background: var(--accent-bronze); color: #fff;">1</div>
+        <div style="font-weight: 600; font-size: 0.85rem;">Confirmed</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Payment authorized</div>
+      </div>
+      <div style="flex: 1; text-align: center; position: relative;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; {% if order.order_status in 'PROCESSING,SHIPPED,DELIVERED' %}background: var(--accent-bronze); color: #fff;{% else %}background: var(--border-light); color: var(--text-muted);{% endif %}">2</div>
+        <div style="font-weight: 600; font-size: 0.85rem;">Processing</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Crafting & packaging</div>
+      </div>
+      <div style="flex: 1; text-align: center; position: relative;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; {% if order.order_status in 'SHIPPED,DELIVERED' %}background: var(--accent-bronze); color: #fff;{% else %}background: var(--border-light); color: var(--text-muted);{% endif %}">3</div>
+        <div style="font-weight: 600; font-size: 0.85rem;">Shipped</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">With {{ order.shipping_carrier }}</div>
+      </div>
+      <div style="flex: 1; text-align: center; position: relative;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; {% if order.order_status == 'DELIVERED' %}background: var(--color-success); color: #fff;{% else %}background: var(--border-light); color: var(--text-muted);{% endif %}">4</div>
+        <div style="font-weight: 600; font-size: 0.85rem;">Delivered</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">At destination</div>
+      </div>
+    </div>
+
+    {% if order.tracking_number %}
+      <div style="margin-top: 1.75rem; padding: 0.9rem; background: var(--bg-muted); border-radius: var(--radius-sm); font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between;">
+        <span><strong>Tracking Code:</strong> {{ order.tracking_number }} ({{ order.shipping_carrier }})</span>
+        <span style="color: var(--accent-bronze); font-weight: 600;">Active Courier Tracking</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Items and Breakdown -->
+  <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+    <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow: hidden;">
+      <div class="table-responsive">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>SKU</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <div class="cart-prod-cell">
+                    {% if item.product_image_url %}
+                      <img src="{{ item.product_image_url }}" alt="{{ item.product_name }}" class="cart-prod-thumb" style="width: 55px; height: 55px;">
+                    {% endif %}
+                    <div>
+                      <div style="font-weight: 600;">{{ item.product_name }}</div>
+                      {% if item.variant_details %}
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">{{ item.variant_details }}</div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td style="color: var(--text-muted); font-size: 0.85rem;">{{ item.product_sku }}</td>
+                <td style="font-weight: 600;">₹{{ item.unit_price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td style="font-weight: 700;">₹{{ item.line_total }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="padding: 1.5rem; background-color: var(--bg-muted); display: flex; justify-content: flex-end;">
+        <div style="width: 280px;">
+          <div class="summary-row"><span>Subtotal:</span> <span>₹{{ order.subtotal }}</span></div>
+          <div class="summary-row"><span>Delivery:</span> <span>₹{{ order.shipping_cost }}</span></div>
+          <div class="summary-row"><span>GST (18%):</span> <span>₹{{ order.tax }}</span></div>
+          <div class="summary-row total"><span>Total:</span> <span style="color: var(--accent-bronze);">₹{{ order.total }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

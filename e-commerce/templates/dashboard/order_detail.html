@@ -1,0 +1,141 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block page_heading %}Order #{{ order.order_number }}{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+  <a href="{% url 'dashboard:order_list' %}" class="btn btn-secondary btn-sm">← Back to Orders</a>
+  <a href="{% url 'orders:order_detail' order_number=order.order_number %}" target="_blank" class="btn btn-secondary btn-sm">View Customer Receipt ↗</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
+    <!-- Order Summary & Items -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h2 class="admin-card-title">Purchased Items ({{ order.total_quantity }})</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>SKU</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    {% if item.product_image_url %}
+                      <img src="{{ item.product_image_url }}" alt="{{ item.product_name }}" style="width: 44px; height: 44px; border-radius: 4px; object-fit: cover;">
+                    {% endif %}
+                    <div>
+                      <div style="font-weight: 600;">{{ item.product_name }}</div>
+                      {% if item.variant_details %}
+                        <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ item.variant_details }}</div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td style="font-family: monospace; font-size: 0.8rem;">{{ item.product_sku }}</td>
+                <td>₹{{ item.unit_price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td style="font-weight: 700;">₹{{ item.line_total }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="padding: 1.25rem 1.5rem; background-color: #F8F9FA; border-top: 1px solid var(--admin-border); display: flex; justify-content: flex-end;">
+        <div style="width: 260px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem;">
+            <span>Subtotal:</span>
+            <span>₹{{ order.subtotal }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem;">
+            <span>Delivery:</span>
+            <span>₹{{ order.shipping_cost }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem;">
+            <span>GST (18%):</span>
+            <span>₹{{ order.tax }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; border-top: 1px solid var(--admin-border); padding-top: 0.5rem; color: var(--admin-accent);">
+            <span>Order Total:</span>
+            <span>₹{{ order.total }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fulfillment & Status Controls -->
+    <div>
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h2 class="admin-card-title">Update Order & Fulfillment Status</h2>
+        </div>
+
+        <div style="padding: 1.5rem;">
+          <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+              <label class="form-label">Order Status</label>
+              {{ form.order_status }}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Payment Status</label>
+              {{ form.payment_status }}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Shipping Carrier</label>
+              {{ form.shipping_carrier }}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tracking Number</label>
+              {{ form.tracking_number }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">
+              Save Status Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Shipping Destination Card -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h2 class="admin-card-title">Recipient & Delivery Details</h2>
+        </div>
+        <div style="padding: 1.5rem; font-size: 0.9rem; line-height: 1.6;">
+          <div style="font-weight: 700; margin-bottom: 0.25rem;">{{ order.full_name }}</div>
+          <div>Email: <a href="mailto:{{ order.email }}" style="color: var(--admin-accent);">{{ order.email }}</a></div>
+          <div>Phone: {{ order.phone }}</div>
+          <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--admin-border);">
+            {{ order.shipping_address }}{% if order.apartment %}, {{ order.apartment }}{% endif %}<br>
+            {{ order.city }}, {{ order.state }} {{ order.postal_code }}<br>
+            {{ order.country }}
+          </div>
+          {% if order.customer_notes %}
+            <div style="margin-top: 0.75rem; padding: 0.75rem; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 4px; font-size: 0.85rem; color: #92400E;">
+              <strong>Customer Instructions:</strong><br>
+              {{ order.customer_notes }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block page_heading %}Confirm Deletion{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card" style="max-width: 580px; margin: 3rem auto;">
+  <div class="admin-card-header" style="background-color: #FEF2F2;">
+    <h2 class="admin-card-title" style="color: #991B1B;">⚠️ Permanent Deletion Warning</h2>
+  </div>
+
+  <div style="padding: 2rem;">
+    <p style="font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem;">
+      Are you sure you wish to permanently delete the {{ type }} <strong>"{{ object }}"</strong>?
+    </p>
+    <p style="font-size: 0.85rem; color: #DC2626; margin-bottom: 2rem;">
+      This action is irreversible. All related associations will be permanently purged from the database.
+    </p>
+
+    <form method="POST" style="display: flex; gap: 1rem;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary" style="background-color: #DC2626; border-color: #DC2626;">
+        Yes, Confirm Deletion
+      </button>
+      <a href="{% url cancel_url %}" class="btn btn-secondary">
+        Cancel
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}

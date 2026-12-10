@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Shopping Bag — Aura Living{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
+  <h1 class="font-serif" style="font-size: 2.25rem; font-weight: 600; margin-bottom: 0.5rem;">Your Shopping Bag</h1>
+  <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem;">
+    Review your curated selections before proceeding to secure checkout.
+  </p>
+
+  {% if items %}
+    <div class="cart-layout">
+      <!-- Left: Items Table / Mobile Cards -->
+      <div>
+        <!-- Free Shipping Incentive Bar -->
+        <div style="background-color: var(--accent-bronze-light); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+          <div style="font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem;">
+            {% if cart.free_shipping_remaining <= 0 %}
+              🎉 You have unlocked <strong>Complimentary Express Delivery</strong>!
+            {% else %}
+              Add <strong>₹{{ cart.free_shipping_remaining|intcomma }}</strong> more to unlock <strong>Free Delivery</strong>.
+            {% endif %}
+          </div>
+          <div class="progress-bar-bg" style="height: 6px;">
+            <div class="progress-bar-fill" style="width: {{ cart.free_shipping_progress }}%;"></div>
+          </div>
+        </div>
+
+        <div class="cart-table-wrapper">
+          <div class="table-responsive">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Unit Price</th>
+                  <th>Quantity</th>
+                  <th>Total</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in items %}
+                  <tr id="cart-item-row-{{ item.id }}">
+                    <td>
+                      <div class="cart-prod-cell">
+                        <img src="{{ item.product.get_image }}" alt="{{ item.product.name }}" class="cart-prod-thumb">
+                        <div>
+                          <a href="{% url 'products:product_detail' slug=item.product.slug %}" style="font-weight: 600; font-size: 0.95rem; color: var(--text-main);">
+                            {{ item.product.name }}
+                          </a>
+                          {% if item.variant %}
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                              {{ item.variant.get_variant_type_display }}: {{ item.variant.name }}
+                            </div>
+                          {% endif %}
+                          <div style="font-size: 0.75rem; color: var(--text-subtle);">SKU: {{ item.product.sku }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td style="font-weight: 600;">
+                      ₹{{ item.unit_price|intcomma }}
+                    </td>
+                    <td>
+                      <form action="{% url 'cart:update_cart_item' %}" method="POST" style="display: inline-block;">
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                        <div class="qty-control">
+                          <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="qty-btn">-</button>
+                          <input type="number" class="qty-input" value="{{ item.quantity }}" readonly>
+                          <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="qty-btn" {% if item.quantity >= item.product.stock %}disabled{% endif %}>+</button>
+                        </div>
+                      </form>
+                    </td>
+                    <td style="font-weight: 700; color: var(--text-main);">
+                      ₹{{ item.line_total|intcomma }}
+                    </td>
+                    <td>
+                      <form action="{% url 'cart:remove_cart_item' item_id=item.id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" style="color: var(--text-subtle); font-size: 0.85rem; padding: 0.25rem;" title="Remove artifact" onmouseover="this.style.color='var(--color-danger)'" onmouseout="this.style.color='var(--text-subtle)'">
+                          ✕ Remove
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <a href="{% url 'products:product_list' %}" class="btn btn-secondary btn-sm">
+            ← Continue Shopping
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Authoritative Summary Sidebar -->
+      <div>
+        <div class="order-summary-box">
+          <h2 class="summary-title">Bag Summary</h2>
+
+          <div class="summary-row">
+            <span>Subtotal ({{ cart.total_items }} item{{ cart.total_items|pluralize }})</span>
+            <span style="font-weight: 600; color: var(--text-main);">₹{{ cart.subtotal|intcomma }}</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Shipping / Delivery</span>
+            <span>
+              {% if cart.shipping_cost == 0 %}
+                <strong style="color: var(--color-success);">FREE</strong>
+              {% else %}
+                ₹{{ cart.shipping_cost|intcomma }}
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="summary-row">
+            <span>Estimated GST (18%)</span>
+            <span>₹{{ cart.tax_estimate|intcomma }}</span>
+          </div>
+
+          <div class="summary-row total">
+            <span>Grand Total</span>
+            <span style="color: var(--accent-bronze);">₹{{ cart.grand_total|intcomma }}</span>
+          </div>
+
+          <div style="margin: 1.5rem 0 1rem;">
+            <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-block btn-lg">
+              Proceed to Checkout →
+            </a>
+          </div>
+
+          <div style="font-size: 0.78rem; color: var(--text-subtle); line-height: 1.5; text-align: center;">
+            🔒 Guaranteed 256-Bit SSL Encrypted Checkout.<br>We accept UPI, RuPay, Visa, Mastercard, Net Banking & Cash on Delivery.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <!-- Empty State -->
+    <div style="text-align: center; padding: 5rem 1.5rem; background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); max-width: 650px; margin: 2rem auto;">
+      <div style="font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.6;">🛍️</div>
+      <h2 class="font-serif" style="font-size: 1.85rem; font-weight: 600; margin-bottom: 0.5rem;">Your Bag is Currently Empty</h2>
+      <p style="color: var(--text-muted); font-size: 1rem; max-width: 440px; margin: 0 auto 2rem; line-height: 1.6;">
+        You haven't added any artifacts yet. Discover our latest creations in architectural lighting, spatial audio, and ceramics.
+      </p>
+      <a href="{% url 'products:product_list' %}" class="btn btn-accent btn-lg">
+        Explore Collections
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
