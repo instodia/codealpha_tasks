@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse — Modern Social Platform</title>
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="brand" onclick="navigateTo('feed')">
+        <div class="brand-logo">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span class="brand-name">Pulse</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" id="nav-home" onclick="navigateTo('feed')">
+          <i class="fa-solid fa-house"></i>
+          <span>Home Feed</span>
+        </button>
+        <button class="nav-item" id="nav-following" onclick="navigateTo('following')">
+          <i class="fa-solid fa-users"></i>
+          <span>Following</span>
+        </button>
+        <button class="nav-item" id="nav-profile" onclick="navigateTo('my-profile')">
+          <i class="fa-solid fa-user"></i>
+          <span>My Profile</span>
+        </button>
+        <button class="nav-item post-cta-btn" onclick="focusComposer()">
+          <i class="fa-solid fa-feather-pointed"></i>
+          <span>Create Post</span>
+        </button>
+      </nav>
+
+      <!-- Current User Footer in Left Sidebar -->
+      <div class="sidebar-user-footer" id="sidebar-user-container">
+        <!-- Rendered by JS -->
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT FEED / VIEW -->
+    <main class="main-content">
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <h2 id="view-title">Home Feed</h2>
+        <div class="header-actions">
+          <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <div id="header-auth-buttons" class="header-auth">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </header>
+
+      <!-- View Container (Switches between Feed and Profile) -->
+      <div id="view-container">
+
+        <!-- FEED VIEW -->
+        <section id="feed-view" class="view-section active">
+          <!-- Feed Tabs -->
+          <div class="feed-tabs">
+            <button class="feed-tab active" data-tab="all" onclick="switchFeedTab('all')">
+              <span>Explore All</span>
+            </button>
+            <button class="feed-tab" data-tab="following" onclick="switchFeedTab('following')">
+              <span>Following</span>
+            </button>
+          </div>
+
+          <!-- Post Creation Card -->
+          <div class="composer-card" id="composer-card">
+            <div class="composer-header">
+              <img src="https://api.dicebear.com/7.x/bottts/svg?seed=guest" alt="Avatar" class="avatar avatar-md" id="composer-avatar">
+              <div class="composer-input-wrap">
+                <textarea id="composer-text" placeholder="What's happening in your world?" rows="3" maxlength="600"></textarea>
+                
+                <!-- Image Preview Area -->
+                <div id="image-preview-container" class="image-preview-container hidden">
+                  <img id="image-preview" src="" alt="Preview">
+                  <button type="button" class="remove-image-btn" onclick="clearImageAttachment()">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Composer Toolbar -->
+            <div class="composer-footer">
+              <div class="composer-tools">
+                <label class="tool-btn" title="Upload Image File">
+                  <i class="fa-regular fa-image"></i>
+                  <span>Photo</span>
+                  <input type="file" id="composer-file-input" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+                </label>
+                <button type="button" class="tool-btn" onclick="promptImageUrl()" title="Paste Image URL">
+                  <i class="fa-solid fa-link"></i>
+                  <span>Image URL</span>
+                </button>
+              </div>
+
+              <div class="composer-submit-wrap">
+                <span class="char-count" id="char-count">600</span>
+                <button class="btn btn-primary" id="publish-btn" onclick="createPost()">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  <span>Post</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feed Posts Stream -->
+          <div id="posts-stream" class="posts-stream">
+            <div class="stream-loader">
+              <i class="fa-solid fa-circle-notch fa-spin"></i>
+              <span>Loading posts...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE VIEW -->
+        <section id="profile-view" class="view-section hidden">
+          <div class="profile-header-card" id="profile-header">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="profile-tabs">
+            <button class="profile-tab active" id="profile-posts-tab" onclick="switchProfileTab('posts')">
+              <i class="fa-solid fa-signs-post"></i> Posts (<span id="profile-tab-post-count">0</span>)
+            </button>
+          </div>
+
+          <div id="profile-posts-stream" class="posts-stream">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR (Widgets, Suggestions, Demo Switcher) -->
+    <aside class="sidebar-right">
+      
+      <!-- Quick Demo Account Switcher Card -->
+      <div class="widget-card demo-switcher-card">
+        <div class="widget-title">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>1-Click Demo Accounts</span>
+        </div>
+        <p class="widget-desc">Instantly test switching between different seeded accounts:</p>
+        <div class="demo-users-grid" id="demo-users-list">
+          <!-- Loaded by JS -->
+        </div>
+      </div>
+
+      <!-- Who to Follow Suggestions -->
+      <div class="widget-card follow-suggestions-card">
+        <div class="widget-title">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Who to follow</span>
+        </div>
+        <div class="suggestions-list" id="suggestions-list">
+          <div class="stream-loader"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+        </div>
+      </div>
+
+      <!-- App Info & Tech Stack Footer -->
+      <div class="widget-footer">
+        <div class="tech-tags">
+          <span class="badge">HTML5</span>
+          <span class="badge">CSS3</span>
+          <span class="badge">Vanilla JS</span>
+          <span class="badge">Express.js</span>
+          <span class="badge">SQLite</span>
+        </div>
+        <p class="copyright">Pulse Mini Social Platform &copy; 2026</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- AUTH MODAL (Login & Register) -->
+  <div class="modal-overlay hidden" id="auth-modal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAuthModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username or Email</label>
+          <input type="text" id="login-identifier" placeholder="e.g. alex_codes" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <p class="form-hint">Default demo password for all seeded accounts is: <code>password123</code></p>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Jordan Lee" required>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="e.g. jordan_lee" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="reg-email" placeholder="jordan@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label>Bio (Optional)</label>
+          <input type="text" id="reg-bio" placeholder="Tell the community about yourself">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-overlay hidden" id="edit-profile-modal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeEditProfileModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 class="modal-title">Edit Profile</h3>
+      
+      <form id="edit-profile-form" onsubmit="handleUpdateProfile(event)">
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="edit-fullname" required>
+        </div>
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea id="edit-bio" rows="3" placeholder="Write a short bio..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Avatar URL (Image or Dicebear)</label>
+          <input type="url" id="edit-avatar" placeholder="https://...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOLLOWERS / FOLLOWING USERS LIST MODAL -->
+  <div class="modal-overlay hidden" id="users-list-modal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeUsersListModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 class="modal-title" id="users-list-title">Followers</h3>
+      <div id="users-modal-content" class="users-modal-content">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Client Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
+
